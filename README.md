@@ -62,7 +62,7 @@ curl http://127.0.0.1:8000/health
 curl http://127.0.0.1:8000/api/weather
 ```
 
-If weather returns `503`, ensure `backend\.env` exists and restart Uvicorn. If it returns a provider key error, verify that the OpenWeatherMap key is active.
+Without a key, `/api/weather` returns an explicit `configured: false` response and the UI shows weather as unavailable; it does not invent weather data. Add a valid OpenWeatherMap API key to `backend\.env` and restart Uvicorn to enable live weather. If the provider rejects the key, verify that it is active.
 
 ## Frontend setup
 

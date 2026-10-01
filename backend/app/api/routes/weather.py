@@ -53,6 +53,12 @@ def get_weather(
     latitude: float | None = Query(default=None),
     longitude: float | None = Query(default=None),
 ) -> dict:
+    if not os.getenv("OPENWEATHER_API_KEY"):
+        return {
+            "configured": False,
+            "detail": "Weather service is not configured. Set OPENWEATHER_API_KEY.",
+        }
+
     params = _location_params(city, latitude, longitude)
     current = _request("weather", params)
     forecast = _request("forecast", params)

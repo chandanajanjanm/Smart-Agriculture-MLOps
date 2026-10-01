@@ -210,6 +210,7 @@ function WorkspacePage({ page, onOpenService, showNotice }) {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Unable to load weather.");
+        if (data.configured === false) throw new Error(data.detail);
         return data;
       })
       .then((data) => {
@@ -294,6 +295,7 @@ function App() {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Weather unavailable");
+        if (data.configured === false) return null;
         return data;
       })
       .then((data) => {

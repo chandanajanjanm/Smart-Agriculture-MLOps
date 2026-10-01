@@ -13,6 +13,7 @@ class PriceRequest(BaseModel):
     commodity_name: str
     state_name: str
     district_name: str
+    avg_modal_price: float
     avg_min_price: float
     avg_max_price: float
     change: float
