@@ -1,9 +1,10 @@
+from datetime import date
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from ...model_service import predict
+from ...yield_service import estimate_yield
 
 router = APIRouter(prefix="/api/yield", tags=["yield"])
 
@@ -11,7 +12,7 @@ router = APIRouter(prefix="/api/yield", tags=["yield"])
 class YieldRequest(BaseModel):
     Crop_Type: str
     Field_Size_hectares: float
-    Planting_Date: str
+    Planting_Date: date
     Soil_Type: str
     Fertilizer_Used: str
     Irrigation_Type: str
@@ -19,17 +20,15 @@ class YieldRequest(BaseModel):
 
 @router.post("/predict")
 def predict_yield(request: YieldRequest) -> dict[str, Any]:
-    values = request.model_dump()
-    values = {
-        "Crop Type": values["Crop_Type"],
-        "Field Size (hectares)": values["Field_Size_hectares"],
-        "Planting Date": values["Planting_Date"],
-        "Soil Type": values["Soil_Type"],
-        "Fertilizer Used": values["Fertilizer_Used"],
-        "Irrigation Type": values["Irrigation_Type"],
-    }
     try:
-        result = predict("random_forest_model.pkl", values)
+        result = estimate_yield(
+            request.Crop_Type,
+            request.Field_Size_hectares,
+            request.Planting_Date,
+            request.Soil_Type,
+            request.Fertilizer_Used,
+            request.Irrigation_Type,
+        )
     except FileNotFoundError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     return {"prediction": result}

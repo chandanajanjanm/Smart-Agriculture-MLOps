@@ -14,8 +14,8 @@ model = joblib.load(model_path)
 new_data = pd.DataFrame({
     "Crop Type": ["Rice"],
     "Soil Type": ["Clay"],
-    "Fertilizer Used": ["Yes"],
-    "Irrigation Type": ["Drip"],
+    "Fertilizer Used": ["Urea"],
+    "Irrigation Type": ["Drip Irrigation"],
     "Field Size (hectares)": [2.5],
     "Planting_Year": [2023],
     "Planting_Month": [5],

@@ -1,1 +1,57 @@
-backend/.env
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+**/.venv/
+**/venv/
+**/agrienv/
+**/agri_env/
+**/.agri/
+
+# Dependencies, caches, and build output
+**/node_modules/
+**/dist/
+**/build/
+**/.vite/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.ipynb_checkpoints/
+**/.coverage
+**/coverage/
+**/htmlcov/
+
+# Local databases, logs, and temporary files
+*.sqlite
+*.sqlite3
+*.db
+*-wal
+*-shm
+*.log
+*.tmp
+*.temp
+
+# Local ML experiment and generated prediction data
+**/mlruns/
+**/.mlflow/
+**/mlartifacts/
+**/wandb/
+**/predictions/
+**/prediction_history/
+**/outputs/
+
+# Dataset and model redistribution is not verified for publication
+/data/
+/backend/data/
+/backend/app/models/*.pkl
+/backend/app/models/*.joblib
+
+# Local workspace files, duplicate checkouts, and scratch files
+/.vscode/
+/Smart-Agriculture-MLOps/
+/Smart-Agriculture-MLOps-Publication/
+/backend/python

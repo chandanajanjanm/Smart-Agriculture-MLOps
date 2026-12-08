@@ -26,7 +26,7 @@ frontend/                   React/Vite application
 
 - Python 3.11+
 - Node.js and npm
-- An OpenWeatherMap API key for live weather data
+- An internet connection for live weather data (provided by Open-Meteo)
 
 ## Backend setup
 
@@ -38,14 +38,13 @@ python -m venv .venv
 pip install -r backend\requirements.txt
 ```
 
-Create `backend\.env`:
+Optionally set the default farm city in `backend\.env`:
 
 ```env
-OPENWEATHER_API_KEY=your_openweathermap_api_key
 WEATHER_CITY=Hyderabad
 ```
 
-Never commit `backend\.env` or expose the API key in frontend code. The repository ignores this file.
+Weather uses Open-Meteo's geocoding and forecast APIs and does not require an API key. The weather station also supports searching for a city or using the browser's current location.
 
 Start the API from the project root:
 
@@ -59,10 +58,10 @@ The API runs at <http://127.0.0.1:8000>. Interactive documentation is available 
 
 ```powershell
 curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8000/api/weather
+curl "http://127.0.0.1:8000/api/weather?city=Hyderabad"
 ```
 
-Without a key, `/api/weather` returns an explicit `configured: false` response and the UI shows weather as unavailable; it does not invent weather data. Add a valid OpenWeatherMap API key to `backend\.env` and restart Uvicorn to enable live weather. If the provider rejects the key, verify that it is active.
+If weather returns `503`, ensure `backend\.env` exists and restart Uvicorn. If it returns a provider key error, verify that the OpenWeatherMap key is active.
 
 ## Frontend setup
 
@@ -89,6 +88,13 @@ npm run build
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/health` | API health check |
+| POST | `/api/auth/register` | Create an account and sign in |
+| POST | `/api/auth/login` | Sign in with an existing account |
+| GET | `/api/auth/me` | Read the current signed-in account |
+| POST | `/api/auth/logout` | Revoke the current session |
+| GET | `/api/fields` | List fields belonging to the current account |
+| POST | `/api/fields` | Save a field and generate its crop-yield estimate |
+| DELETE | `/api/fields/{field_id}` | Remove one of the current account's fields |
 | POST | `/api/crop/recommend` | Recommend a crop |
 | POST | `/api/fertilizer/predict` | Predict fertilizer recommendation |
 | POST | `/api/irrigation/predict` | Predict irrigation need |
@@ -98,9 +104,17 @@ npm run build
 
 Open `/docs` to view the required request schemas and test endpoints.
 
+## Accounts and field data
+
+TerraVera stores accounts, hashed passwords, revocable seven-day sessions, and each account's fields in a local SQLite database at `backend\data\terraverde.sqlite3`. Set `TERRAVERA_DB_PATH` to choose another database location. Passwords are hashed with PBKDF2-HMAC-SHA256; browser sessions use an HttpOnly, SameSite=Lax cookie. Set `COOKIE_SECURE=true` when serving the API over HTTPS.
+
+Creating a field requires its crop, area in hectares, planting date, soil type, fertilizer, and irrigation method. The backend runs the existing yield model with those inputs, then stores both the field and the model's tonnes-per-hectare prediction. Fields and estimates are scoped to the signed-in account.
+
 ## Training models
 
 Each training script reads its dataset from `data/` and saves a Joblib artifact to `backend/app/models/`.
+
+The source-only publication excludes the local datasets and trained model artifacts because redistribution rights could not be verified for all of them. The files are ignored by Git but are not removed from an existing checkout. To train a model, obtain its input dataset from a source whose terms permit your use, place it at the path used by the corresponding training script, and generate the model artifact locally.
 
 ```powershell
 python ml\crop_recommendation\train.py
@@ -110,10 +124,9 @@ python ml\price_prediction\train.py
 python ml\yield_prediction\train.py
 ```
 
-Run training again whenever the source datasets or preprocessing logic changes.
+Run training again whenever the source datasets or preprocessing logic changes. Regenerate the model artifacts after changing scikit-learn versions; serialized estimators may not be compatible across versions.
 
 ## Security notes
 
-- Keep API keys in environment files, never in source code.
-- Do not commit `backend\.env`.
-- The backend proxies OpenWeatherMap requests so the key is not sent to browsers.
+- Weather data is provided by Open-Meteo. The backend proxies weather requests and the frontend links to the provider's attribution page.
+- Local account authentication is intended for this development application. It does not include email verification, password recovery, or login rate limiting; deploy behind an appropriately secured identity and application stack before exposing it publicly.

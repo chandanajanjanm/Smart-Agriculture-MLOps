@@ -13,12 +13,21 @@ class FertilizerRequest(BaseModel):
     Soil_pH: float
     Soil_Moisture: float
     Organic_Carbon: float
+    Electrical_Conductivity: float
     Nitrogen_Level: float
     Phosphorus_Level: float
     Potassium_Level: float
+    Temperature: float
+    Humidity: float
+    Rainfall: float
     Crop_Type: str
     Crop_Growth_Stage: str
     Season: str
+    Irrigation_Type: str
+    Previous_Crop: str
+    Region: str
+    Fertilizer_Used_Last_Season: float
+    Yield_Last_Season: float
 
 
 @router.post("/predict")
